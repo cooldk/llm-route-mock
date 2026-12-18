@@ -28,6 +28,8 @@ Create an `opencode.json` in your disposable workspace.
 opencode run --standalone --model localroute/quick --format json --title 'Route check' 'Return this test response without using any tools.'
 ```
 
+[Count title requests](examples/opencode/) if one command produces more than one POST. That fixture also covers OpenCode 1.19.6 and 2.6.4.
+
 The local key `quick` resolves to `demo-model`. Removing `modelID` while keeping the alias is a useful negative control. A list of models can contain an alias even when the server will reject it.
 
 To exercise the other protocols, keep that alias and use the package and URL below. The OpenCode Responses adapter also requires `"apiKey": "local-test"` inside `settings`. Without it the client can stop at `provider.auth` before sending any request.

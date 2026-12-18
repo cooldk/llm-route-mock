@@ -1,0 +1,16 @@
+{
+  "small_model": "localroute/probe",
+  "provider": {
+    "localroute": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8099/v1",
+        "apiKey": "local-test"
+      },
+      "models": {
+        "demo-model": { "name": "Demo" },
+        "probe": { "name": "Probe" }
+      }
+    }
+  }
+}
