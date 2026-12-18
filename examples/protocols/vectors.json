@@ -1,0 +1,42 @@
+{
+  "tie_break": ["chat-completions", "responses", "messages"],
+  "features": {
+    "demo/group/tri": {
+      "chat-completions": ["stream", "tools", "effort:omit", "effort:off", "effort:medium"],
+      "responses": ["stream", "tools", "effort:omit", "effort:sdk-default", "effort:high"],
+      "messages": ["stream", "tools", "image", "effort:omit", "effort:medium", "effort:high"]
+    },
+    "demo/duo": {
+      "chat-completions": ["stream", "effort:omit"],
+      "messages": ["tools", "effort:omit"]
+    },
+    "demo/solo": {"responses": ["stream", "effort:omit"]}
+  },
+  "refresh": {
+    "model": "demo/group/tri",
+    "recommended_api": "messages",
+    "want": ["responses", "responses", "messages"]
+  },
+  "cases": [
+    {"name":"recommended", "model":"demo/group/tri", "want":"responses"},
+    {"name":"explicit chat", "model":"demo/group/tri", "explicit":"chat-completions", "want":"chat-completions"},
+    {"name":"explicit messages", "model":"demo/group/tri", "explicit":"messages", "want":"messages"},
+    {"name":"explicit responses", "model":"demo/solo", "explicit":"responses", "want":"responses"},
+    {"name":"single route", "model":"demo/solo", "want":"responses"},
+    {"name":"recommendation lacks image", "model":"demo/group/tri", "need":["image","tools","stream"], "want":"messages"},
+    {"name":"SDK lacks recommendation", "model":"demo/group/tri", "sdk":["messages","chat-completions"], "want":"chat-completions"},
+    {"name":"absent recommendation", "model":"demo/duo", "want":"chat-completions"},
+    {"name":"tool constraint", "model":"demo/duo", "need":["tools"], "want":"messages"},
+    {"name":"exact effort tie", "model":"demo/group/tri", "effort":"medium", "want":"chat-completions"},
+    {"name":"SDK default", "model":"demo/group/tri", "effort":"sdk-default", "want":"responses"},
+    {"name":"explicitly disabled", "model":"demo/group/tri", "effort":"off", "want":"chat-completions"},
+    {"name":"SDK default differs from omission", "model":"demo/duo", "effort":"sdk-default", "want":null},
+    {"name":"no implicit fallback", "model":"demo/group/tri", "explicit":"responses", "need":["image"], "want":null},
+    {"name":"outside model subset", "model":"demo/duo", "explicit":"responses", "want":null},
+    {"name":"outside SDK subset", "model":"demo/group/tri", "sdk":["messages"], "explicit":"responses", "want":null},
+    {"name":"features split across routes", "model":"demo/duo", "need":["tools","stream"], "want":null},
+    {"name":"no effort downgrade", "model":"demo/group/tri", "effort":"max", "want":null},
+    {"name":"empty SDK", "model":"demo/solo", "sdk":[], "want":null},
+    {"name":"no ID truncation", "model":"tri", "want":null}
+  ]
+}
