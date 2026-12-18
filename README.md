@@ -47,6 +47,8 @@ See [client recipes](CLIENTS.md) for OpenCode, Codex CLI and the JavaScript SDKs
 | `protocol` | Check the client adapter, for example Chat Completions versus Responses. |
 | `credential` | Start with a clean configuration. Supply only the test placeholder. |
 
+To compare an explicit choice with automatic selection before sending a request, try the [offline protocol examples](examples/protocols/).
+
 ### Check a script in CI
 
 ```sh

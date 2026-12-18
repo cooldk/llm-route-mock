@@ -1,0 +1,18 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "object": "model", "type": "chat", "id": "demo/group/tri",
+      "api": {"messages": {}, "responses": {}, "chat-completions": {}},
+      "recommended_api": "responses"
+    },
+    {
+      "object": "model", "type": "chat", "id": "demo/duo",
+      "api": {"messages": {}, "chat-completions": {}}
+    },
+    {
+      "object": "model", "type": "chat", "id": "demo/solo",
+      "api": {"responses": {}}
+    }
+  ]
+}
