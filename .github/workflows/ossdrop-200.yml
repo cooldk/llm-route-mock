@@ -1,0 +1,64 @@
+name: LLM Route Mock and OSSDrop 200 verification
+on:
+  push:
+    branches: [codex/verify-ossdrop-200]
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TOOL: cce5fe41e25d1f488631cca91424ec2dd667d333
+      BASE: e4739196d464b0d00ffaf6d772ff3e10a571e473
+      PR_HEAD: f28b5202a74665ac86e36e03255ed11b8c59af95
+    steps:
+      - name: Exercise the standalone tool on loopback
+        run: |
+          set -eu
+          git init -q tool
+          cd tool
+          git fetch -q --depth=1 https://github.com/cooldk/llm-route-mock.git "$TOOL"
+          git checkout -q --detach "$TOOL"
+          python3 -m unittest discover -v
+          python3 -I examples/protocols/check.py
+      - name: Check a merge of the original listing against the updated catalog
+        run: |
+          set -eu
+          git init -q list
+          cd list
+          git remote add origin https://github.com/OSSDrop/OSSDrop.git
+          git fetch -q --no-tags --filter=blob:none origin "$BASE" refs/pull/200/head:refs/heads/submission
+          test "$(git rev-parse submission)" = "$PR_HEAD"
+          git checkout -q --detach "$BASE"
+          cp data/tools.json ../original.json
+          git -c user.email=test@example.invalid -c user.name=Test merge --no-commit --no-ff "$PR_HEAD"
+          test "$(git diff --cached --name-only)" = data/tools.json
+          git diff --cached --check
+          git diff --cached --stat
+      - name: Validate every object and compare the rendered row of every existing tool
+        working-directory: list
+        run: |
+          python3 - <<'PY'
+          import os, json, sys
+          from pathlib import Path
+          sys.path.insert(0, 'scripts')
+          from build_readme import validate, row
+          initial = json.loads(Path('../original.json').read_text())
+          merged = json.loads(Path('data/tools.json').read_text())
+          candidate = 'cooldk/llm-route-mock'
+          validate(initial)
+          validate(merged)
+          item, = [item for item in merged if item['repo'] == candidate]
+          assert len(initial) == 537 and len(merged) == 538
+          assert [item for item in merged if item['repo'] != candidate] == initial
+          before = [row(t) for t in initial]
+          after = [row(t) for t in merged]
+          new = row(item)
+          assert after.count(new) == 1 and [x for x in after if x != new] == before
+          print("Validated both complete catalogs and compared all rendered rows.")
+          print(new)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as s:
+              print('## OSSDrop PR 200', file=s)
+              print('Base `'+os.environ['BASE']+'`  \nHead `'+os.environ['PR_HEAD']+'`\n', file=s)
+              print('537 entries preserved in order. One new row in developer-tools-cli. Both catalogs passed the upstream validator. No live star requests or publishing.', file=s)
+          PY
